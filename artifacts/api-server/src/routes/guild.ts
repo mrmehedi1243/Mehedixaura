@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { createCipheriv, createDecipheriv } from "crypto";
+import { createCipheriv } from "crypto";
 
 const router: IRouter = Router();
 
@@ -170,12 +170,13 @@ async function fetchJwt(region: string): Promise<string | null> {
   const password = params.get("password");
 
   try {
-    const res = await fetch(`https://vk-boy-acc.vercel.app/guest_to_jwt?uid=${uid}&password=${password}`, {
-      signal: AbortSignal.timeout(20000),
-    });
+    const res = await fetch(
+      `https://jwt-api-mehedi-4y6e.vercel.app/token?uid=${uid}&password=${password}`,
+      { signal: AbortSignal.timeout(20000) }
+    );
     if (!res.ok) return null;
     const data = await res.json() as Record<string, unknown>;
-    const token = data["jwt_token"] as string | undefined;
+    const token = (data["token"] ?? data["jwt_token"] ?? data["access_token"]) as string | undefined;
     return token ? `Bearer ${token}` : null;
   } catch {
     return null;
@@ -214,7 +215,6 @@ router.get("/guild", async (req, res) => {
     const response = await fetch(regionInfo.url, {
       method: "POST",
       headers: {
-        "Expect": "100-continue",
         "Authorization": token,
         "X-Unity-Version": "2018.4.11f1",
         "X-GA": "v1 1",
