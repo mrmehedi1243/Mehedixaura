@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Free Fire Guild Info API</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',sans-serif;background:#0a0a0f;color:#e0e0e0;min-height:100vh}
+  .header{background:linear-gradient(135deg,#ff6b00,#ff0044);padding:20px 24px;display:flex;align-items:center;gap:14px}
+  .header h1{font-size:22px;font-weight:800;color:#fff;letter-spacing:1px}
+  .header .badge{background:rgba(255,255,255,.2);padding:3px 10px;border-radius:20px;font-size:11px;color:#fff;font-weight:600}
+  .container{max-width:700px;margin:0 auto;padding:28px 16px}
+  .card{background:#13131c;border:1px solid #1e1e30;border-radius:14px;padding:24px;margin-bottom:20px}
+  .card h2{font-size:15px;color:#ff6b00;font-weight:700;margin-bottom:16px;text-transform:uppercase;letter-spacing:.8px}
+  .form-row{display:flex;gap:10px;flex-wrap:wrap}
+  input,select{background:#0a0a0f;border:1.5px solid #2a2a40;border-radius:8px;color:#e0e0e0;padding:11px 14px;font-size:15px;outline:none;transition:.2s}
+  input{flex:1;min-width:180px}
+  select{width:110px}
+  input:focus,select:focus{border-color:#ff6b00}
+  button{background:linear-gradient(135deg,#ff6b00,#ff0044);color:#fff;border:none;border-radius:8px;padding:11px 28px;font-size:15px;font-weight:700;cursor:pointer;transition:.2s;white-space:nowrap}
+  button:hover{opacity:.88;transform:translateY(-1px)}
+  button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+  .spinner{display:none;width:22px;height:22px;border:3px solid rgba(255,107,0,.3);border-top-color:#ff6b00;border-radius:50%;animation:spin .7s linear infinite;margin:0 auto}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .result{display:none}
+  .guild-card{background:linear-gradient(135deg,#13131c,#1a0a00);border:1.5px solid #ff6b0040;border-radius:12px;padding:22px;margin-top:4px}
+  .guild-name{font-size:26px;font-weight:800;color:#ff6b00;margin-bottom:4px;word-break:break-word}
+  .guild-id{font-size:12px;color:#666;margin-bottom:18px}
+  .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:18px}
+  .stat-box{background:#0a0a0f;border:1px solid #1e1e30;border-radius:9px;padding:13px 15px}
+  .stat-label{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+  .stat-value{font-size:20px;font-weight:700;color:#fff}
+  .stat-value.accent{color:#ff6b00}
+  .section-title{font-size:12px;color:#ff6b00;font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin:16px 0 10px}
+  .leader-box{background:#0a0a0f;border:1px solid #ff6b0030;border-radius:9px;padding:13px 15px;display:flex;align-items:center;gap:12px}
+  .leader-icon{width:38px;height:38px;background:linear-gradient(135deg,#ff6b00,#ff0044);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+  .leader-name{font-size:16px;font-weight:700;color:#fff}
+  .leader-uid{font-size:12px;color:#888;margin-top:2px}
+  .no-leader{color:#555;font-style:italic;font-size:14px;padding:10px 0}
+  .api-box{background:#0a0a0f;border:1px solid #1e1e30;border-radius:9px;padding:14px;display:flex;align-items:center;gap:10px}
+  .api-url{font-family:'Courier New',monospace;font-size:12px;color:#aaa;word-break:break-all;flex:1}
+  .copy-btn{background:#1e1e30;color:#ff6b00;border:1px solid #ff6b0050;border-radius:6px;padding:6px 12px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;transition:.2s}
+  .copy-btn:hover{background:#ff6b00;color:#fff}
+  .error-box{background:#1a0010;border:1px solid #ff003340;border-radius:9px;padding:16px;color:#ff4466;font-size:14px;margin-top:10px}
+  .msg{text-align:center;color:#555;font-size:14px;padding:20px 0}
+  .tag{display:inline-block;background:#1e1e30;color:#ff6b00;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600;margin-left:6px}
+  .welcome{font-size:13px;color:#888;margin-top:8px;font-style:italic}
+  .dates{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px}
+  .date-item{font-size:12px;color:#666}
+  .date-item span{color:#aaa;margin-left:4px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="font-size:26px">🔥</div>
+  <div>
+    <h1>FF Guild Info API</h1>
+    <div style="font-size:12px;color:rgba(255,255,255,.75);margin-top:2px">Free Fire Guild Data • @STAR_GMR</div>
+  </div>
+  <div class="badge">LIVE</div>
+</div>
+
+<div class="container">
+
+  <div class="card">
+    <h2>Search Guild</h2>
+    <div class="form-row">
+      <input id="guildId" type="text" placeholder="Enter Guild ID (e.g. 3091741824)" />
+      <select id="region">
+        <option value="BD">BD</option>
+        <option value="IND">IND</option>
+        <option value="SG">SG</option>
+        <option value="ID">ID</option>
+        <option value="TH">TH</option>
+        <option value="VN">VN</option>
+        <option value="PK">PK</option>
+        <option value="ME">ME</option>
+        <option value="CIS">CIS</option>
+        <option value="TW">TW</option>
+        <option value="BR">BR</option>
+        <option value="US">US</option>
+        <option value="NA">NA</option>
+      </select>
+      <button id="searchBtn" onclick="search()">Search</button>
+    </div>
+    <div class="spinner" id="spinner" style="margin-top:16px"></div>
+  </div>
+
+  <div id="result" class="result"></div>
+
+  <div class="card">
+    <h2>API Endpoints</h2>
+    <div style="margin-bottom:12px">
+      <div class="stat-label" style="margin-bottom:6px">Guild Info</div>
+      <div class="api-box">
+        <div class="api-url" id="ep1">/api/guild?clan_id=GUILD_ID&amp;region=BD</div>
+        <button class="copy-btn" onclick="copyEp('ep1')">Copy</button>
+      </div>
+    </div>
+    <div style="margin-bottom:12px">
+      <div class="stat-label" style="margin-bottom:6px">Clan Members</div>
+      <div class="api-box">
+        <div class="api-url">/api/clan-members?clan_id=GUILD_ID&amp;region=BD</div>
+      </div>
+    </div>
+    <div>
+      <div class="stat-label" style="margin-bottom:6px">Player Info</div>
+      <div class="api-box">
+        <div class="api-url">/api/player?uid=PLAYER_UID&amp;region=BD</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const BASE = window.location.origin;
+
+async function search() {
+  const guildId = document.getElementById('guildId').value.trim();
+  const region  = document.getElementById('region').value;
+  const btn     = document.getElementById('searchBtn');
+  const spinner = document.getElementById('spinner');
+  const result  = document.getElementById('result');
+
+  if (!guildId) { alert('Please enter a Guild ID'); return; }
+
+  btn.disabled = true;
+  spinner.style.display = 'block';
+  result.style.display  = 'none';
+
+  const apiUrl = `${BASE}/api/guild?clan_id=${encodeURIComponent(guildId)}&region=${region}`;
+  document.getElementById('ep1').textContent = `/api/guild?clan_id=${guildId}&region=${region}`;
+
+  try {
+    const res  = await fetch(apiUrl);
+    const data = await res.json();
+
+    if (data.error) {
+      result.innerHTML = `<div class="error-box">❌ ${data.error}${data.details ? '<br><small style="color:#c0c">'+data.details+'</small>' : ''}</div>`;
+      result.style.display = 'block';
+    } else {
+      result.innerHTML = renderGuild(data, apiUrl);
+      result.style.display = 'block';
+    }
+  } catch(e) {
+    result.innerHTML = `<div class="error-box">❌ Network error: ${e.message}</div>`;
+    result.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    spinner.style.display = 'none';
+  }
+}
+
+function renderGuild(d, apiUrl) {
+  const leader = d.leader;
+  const leaderHtml = leader
+    ? `<div class="leader-box"><div class="leader-icon">👑</div><div><div class="leader-name">${esc(leader.name)}</div><div class="leader-uid">UID: ${esc(leader.uid)}</div></div></div>`
+    : `<div class="no-leader">No leader found (empty guild)</div>`;
+
+  const officersHtml = (d.officers||[]).length
+    ? (d.officers||[]).map(o=>`<div class="leader-box" style="margin-bottom:6px"><div class="leader-icon" style="background:#333;font-size:16px">🎖️</div><div><div class="leader-name">${esc(o.name)}</div><div class="leader-uid">UID: ${esc(o.uid)} • Glory: ${o.glory}</div></div></div>`).join('')
+    : '';
+
+  const membersCount = d.members ? d.members.length : 0;
+  const totalDisplay = d.total_members || (membersCount + (d.officers||[]).length + (d.leader?1:0));
+
+  return `
+  <div class="guild-card">
+    <div class="guild-name">${esc(d.clan_name||'Unknown Guild')}</div>
+    <div class="guild-id">Guild ID: ${d.clan_id} • Region: ${d.region||''}</div>
+    ${d.welcome_message?`<div class="welcome">"${esc(d.welcome_message)}"</div>`:''}
+
+    <div class="stats-grid" style="margin-top:16px">
+      <div class="stat-box">
+        <div class="stat-label">Guild Level</div>
+        <div class="stat-value accent">${d.level ?? 'N/A'}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Total Members</div>
+        <div class="stat-value">${totalDisplay}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Guild XP / Glory</div>
+        <div class="stat-value">${Number(d.xp||0).toLocaleString()}</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">Guild Score</div>
+        <div class="stat-value">${Number(d.score||0).toLocaleString()}</div>
+      </div>
+    </div>
+
+    <div class="section-title">👑 Guild Leader</div>
+    ${leaderHtml}
+    ${officersHtml ? `<div class="section-title">🎖️ Officers</div>${officersHtml}` : ''}
+
+    <div class="dates">
+      ${d.created_at?`<div class="date-item">Created:<span>${d.created_at}</span></div>`:''}
+      ${d.last_active?`<div class="date-item">Last Active:<span>${d.last_active}</span></div>`:''}
+    </div>
+
+    <div class="section-title">📡 API URL</div>
+    <div class="api-box">
+      <div class="api-url">${esc(apiUrl)}</div>
+      <button class="copy-btn" onclick="navigator.clipboard.writeText('${apiUrl.replace(/'/g,"\\'")}')">Copy</button>
+    </div>
+  </div>`;
+}
+
+function esc(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function copyEp(id) {
+  const el = document.getElementById(id);
+  navigator.clipboard.writeText(window.location.origin + el.textContent.trim());
+}
+
+document.getElementById('guildId').addEventListener('keydown', e => { if(e.key==='Enter') search(); });
+</script>
+</body>
+</html>
